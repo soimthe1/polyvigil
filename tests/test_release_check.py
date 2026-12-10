@@ -48,3 +48,26 @@ def test_png_metadata_checked_pixels_skipped(tmp_path, monkeypatch):
 def test_forbidden_words(tmp_path, monkeypatch):
     assert check(tmp_path, monkeypatch, "a.py", "# owned by AcmeCorp", words=["acmecorp"])
     assert not check(tmp_path, monkeypatch, "a.py", "# neutral", words=["acmecorp"])
+
+
+def test_secrets_by_shape(tmp_path, monkeypatch):
+    # Fake secrets assembled at run time, so this file itself carries none.
+    samples = {
+        "private key": "-----BEGIN " + "RSA PRIVATE KEY-----",
+        "GitHub token": "token=" + "ghp" + "_" + "a1B2" * 9,
+        "AWS access key": "AKIA" + "ABCDEFGHIJKLMNOP",
+        "Slack token": "xox" + "b-" + "1234567890-abcdef",
+        "Google API key": "AIza" + "S" * 35,
+        "API secret key": "sk-" + "x9" * 20,
+        "JSON web token": "eyJ" + "a" * 12 + ".eyJ" + "b" * 12 + "." + "c" * 12,
+        "connection string": "postgresql://app:" + "Hunter2x" + "@db.internal:5432/x",
+    }
+    for name, text in samples.items():
+        assert check(tmp_path, monkeypatch, "a.md", text), name
+
+
+def test_connection_string_placeholders_are_fine(tmp_path, monkeypatch):
+    for text in ("postgresql://user:<password>@host/db", "redis://:${REDIS_PASSWORD}@redis:6379",
+                 "postgresql+psycopg2://user:change_me@localhost/x", "mongodb://monitor:****@mongo:27017",
+                 "https://github.com/owner/repo"):
+        assert not check(tmp_path, monkeypatch, "a.md", text), text

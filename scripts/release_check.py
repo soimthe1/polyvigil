@@ -6,6 +6,8 @@ Scans every file git would commit (tracked + untracked-but-not-ignored) for:
   - files that are tracked although .gitignore now ignores them
   - e-mail addresses (except example.com/org/net and noreply addresses)
   - IPv4 addresses (except loopback 127.0.0.0/8, 0.0.0.0 and the RFC 5737 documentation ranges)
+  - secrets by their shape: private-key blocks, GitHub / AWS / Slack / Google / OpenAI-style tokens, JSON web
+    tokens, and connection strings with a real password (user:password@host; placeholders are fine)
   - your own forbidden words: config/local/release-words.txt, one regex per line, case-
     insensitive (git-ignored, so this script itself carries no organisation detail)
 PNG files are checked through their text chunks (tEXt/zTXt/iTXt: author, software, comments);
@@ -38,6 +40,20 @@ EMAIL_OK = re.compile(rb"@(example\.(com|org|net)|users\.noreply\.github\.com|an
 IPV4 = re.compile(rb"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])")
 IP_OK = ("0.0.0.0", "255.255.255.255")
 IP_OK_PREFIXES = ("127.", "192.0.2.", "198.51.100.", "203.0.113.")  # loopback + RFC 5737 documentation
+# Secrets recognised by their shape, wherever they appear (also in lock files and requirements).
+SECRETS = [
+    ("private key", re.compile(rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----")),
+    ("GitHub token", re.compile(rb"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})")),
+    ("AWS access key", re.compile(rb"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
+    ("Slack token", re.compile(rb"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
+    ("Google API key", re.compile(rb"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("API secret key", re.compile(rb"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}")),
+    ("JSON web token", re.compile(rb"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
+]
+# scheme://user:password@host - flagged unless the password is clearly a placeholder.
+CONN_PASSWORD = re.compile(rb"[A-Za-z][A-Za-z0-9+.-]*://[^\s/:@'\"<>]+:([^\s@'\"/]{3,})@[A-Za-z0-9.\[-]")
+PLACEHOLDER = re.compile(rb"^(?:<.*>|\$\{?.*|\{.*\}|%.*|\*+|x+|\.+|password|pass|passwd|secret|change[-_]?me|pwd|user|"
+                         rb"your[-_]?password|example|redacted)$", re.I)
 PNG_SIGNATURE = bytes([0x89]) + b"PNG\r\n\x1a\n"
 NUL = bytes([0])
 # Generated files where version strings look like IPs and authors' e-mails appear.
@@ -110,6 +126,12 @@ def scan(paths: list[str], words: list[re.Pattern]) -> list[str]:
             for pattern in words:
                 if pattern.search(line):
                     problems.append(f"{where}: forbidden word /{pattern.pattern.decode()}/")
+            for name, pattern in SECRETS:
+                if pattern.search(line):
+                    problems.append(f"{where}: looks like a {name}")
+            for match in CONN_PASSWORD.finditer(line):
+                if not PLACEHOLDER.match(match.group(1)):
+                    problems.append(f"{where}: connection string with a password")
             if SKIP_CONTENT.search(rel):
                 continue
             for email in EMAIL.findall(line):
