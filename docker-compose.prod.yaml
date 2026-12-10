@@ -1,0 +1,69 @@
+# PolyVigil - production deployment
+#
+# Deployment folder:
+#   polyvigil/
+#     docker-compose.prod.yaml
+#     .env.prod                        from .env.prod.example (secrets only)
+#     polyvigil-<timestamp>.tar   images (engine, api, web)
+#     config/config.yaml, config.prod.yaml, local/ (your own values)
+#     branding/                        brand.example/ (+ brand.local/ for your own brand)
+#
+# Build host:   .\scripts\dev.ps1 build          -> dist\<brand slug>-<timestamp>.tar
+#               copy docker-compose.prod.yaml, .env.prod.example, config/, branding/ and the .tar
+# New target:   follow FIRST_DEPLOYMENT.md once
+# Names:        POLYVIGIL_PROJECT / POLYVIGIL_IMAGE_PREFIX in .env.prod override the compose project
+#               and image names (default polyvigil)
+# Install:      docker load -i polyvigil-<timestamp>.tar
+# Start:        docker compose -f docker-compose.prod.yaml --env-file .env.prod up -d
+# Check:        docker compose -f docker-compose.prod.yaml ps   (UI: http://<host>:8080, API: http://<host>:8000/api/health)
+# Logs:         docker compose -f docker-compose.prod.yaml logs -f
+# Upgrade:      docker load the new tar, then the Start command again
+# Stop:         docker compose -f docker-compose.prod.yaml down
+#
+# Three containers: engine (scheduler, no port), api (FastAPI :8000) and web
+# (nginx :80, proxies /api to the api container). PostgreSQL, InfluxDB, Qdrant,
+# and the LLM endpoint are external; config.prod.yaml points at them.
+
+name: ${POLYVIGIL_PROJECT:-polyvigil}
+
+services:
+  engine:
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-engine:latest
+    restart: unless-stopped
+    env_file: .env.prod                # secrets only
+    environment:
+      APP_ENV: prod                    # applies config/config.prod.yaml over config.yaml
+    volumes:
+      # Read-only. Edit config/*.yaml and restart; no rebuild needed.
+      - ./config:/app/config:ro
+      - ./branding:/app/branding:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # services running on the Docker host
+
+  api:
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-api:latest
+    restart: unless-stopped
+    env_file: .env.prod
+    environment:
+      APP_ENV: prod
+    volumes:
+      - ./config:/app/config:ro
+      - ./branding:/app/branding:ro
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  web:
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-web:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api

@@ -1,0 +1,30 @@
+PolyVigil
+Copyright 2026 The PolyVigil authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party work included in the built images or the web bundle
+----------------------------------------------------------------
+Web console (bundled by Vite into web/dist):
+  - React, React DOM, React Router (MIT License)
+  - Recharts (MIT License)
+  - Lucide icons, lucide-react (ISC License)
+  - IBM Plex Sans, IBM Plex Sans Arabic, IBM Plex Mono via @fontsource
+    (SIL Open Font License 1.1)
+  - Tailwind CSS (MIT License)
+
+Engine image:
+  - sentence-transformers and the all-MiniLM-L6-v2 embedding model, downloaded at
+    build time (Apache License 2.0)
+  - PyTorch, CPU build (BSD-3-Clause License)
+
+Engine and API images:
+  - Microsoft ODBC Driver 17 for SQL Server, installed from packages.microsoft.com
+    at build time under Microsoft's license terms (ACCEPT_EULA=Y in the Dockerfiles)
+  - Python packages listed in api/requirements.txt and engine/requirements.txt,
+    each under its own license
+
+Quick start (pulled from their registries, not redistributed here):
+  - Microsoft SQL Server 2022 Developer edition container image
+    (Microsoft license terms; Developer edition is for development and test only)
+  - PostgreSQL, InfluxDB 3 Core, Alpine Linux, nginx official images

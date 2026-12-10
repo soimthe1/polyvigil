@@ -1,0 +1,51 @@
+# ---- Private: never public (also enforced by scripts/release_check.py and .githooks/pre-push)
+branding/brand.local/
+branding/*.zip
+branding/**/*.zip
+config/local/
+docs/local/
+data/
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+
+# ---- Local tool files
+CLAUDE.md
+AGENTS.md
+HANDOVER.md
+.claude/
+.dev-pids
+
+# ---- Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Node / Vite
+node_modules/
+*.tsbuildinfo
+
+# ---- Build output and images (scripts/dev.ps1 build writes dist/)
+dist/
+build/
+*.tar
+
+# ---- Logs and caches
+logs/
+*.log
+.cache/
+
+# ---- Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

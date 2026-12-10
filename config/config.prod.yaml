@@ -1,0 +1,21 @@
+# Production differences only, merged over config.yaml when APP_ENV=prod
+# (set by docker-compose.prod.yaml). Your own production values go in
+# config/local/config.prod.yaml (git-ignored), merged after this file.
+#
+# Inside a container "localhost" is the container itself, so services on the Docker host are
+# reached through host.docker.internal.
+
+ai:
+  default:
+    base_url: http://host.docker.internal:11434
+
+analysis:
+  query_analyzer_interval_seconds: 1800
+
+storage:
+  postgres:
+    host: "host.docker.internal"
+  influxdb:
+    url: "http://host.docker.internal:8181"
+  qdrant:
+    url: "http://host.docker.internal:6333"

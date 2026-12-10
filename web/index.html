@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Name and icon come from the brand folder (branding/); App.tsx sets the title from /api/brand. -->
+    <title>%BRAND_NAME%</title>
+    <link rel="icon" href="/api/brand/favicon?v=%BRAND_VER%" />
+    <link rel="apple-touch-icon" href="/api/brand/logo" />
+    <meta name="theme-color" content="#0a0f1c" />
+    <script>
+      // Runs before React mounts (and before first paint) so the page never
+      // flashes the wrong theme for a returning user - reads the same
+      // localStorage key ThemeContext.tsx writes to, falling back to the
+      // OS-level preference, then to dark (this is a control-room tool,
+      // dark is the more common default expectation for it).
+      (function () {
+        try {
+          var stored = localStorage.getItem("polyvigil-theme");
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

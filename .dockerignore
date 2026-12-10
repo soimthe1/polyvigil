@@ -1,0 +1,45 @@
+# Build context for api/Dockerfile and engine/Dockerfile is the repo root. The
+# Dockerfiles copy only shared/, api/ or engine/, alembic.ini and migrations/;
+# this keeps everything else (and every secret) out of the context.
+
+# secrets: never in an image
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.pfx
+
+# config is mounted at run time, never baked in
+config/
+
+# local environments, build output, images
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+web/
+node_modules
+dist/
+build/
+*.tar
+
+# runtime data and logs
+data/
+models/
+output/
+logs/
+*.log
+
+# not needed by the build
+.git
+.gitignore
+.dockerignore
+.dev-pids
+docker-compose*.yaml
+n8n/
+scripts/
+tests/
+*.md

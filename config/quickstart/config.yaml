@@ -1,0 +1,57 @@
+# Settings for the one-command demo stack (docker-compose.quickstart.yaml).
+# Every value not listed here takes its default from shared/config.py. Secrets are generated
+# on first start into the "secrets" volume and passed as *_FILE variables.
+
+ai:
+  default:
+    provider: ollama
+    enabled: false            # turn on in Settings > AI (Test, then Save; no restart)
+    base_url: http://host.docker.internal:11434
+    model: qwen3:8b
+    suppress_thinking: true
+    timeout_seconds: 120
+
+sql_server:
+  name: "demo-sql"
+  host: "mssql"
+  database: "master"
+  username: "polyvigil_monitor"
+  password_env: "POLYVIGIL_SQL_PASSWORD"
+  driver: "ODBC Driver 17 for SQL Server"
+  encrypt: false
+  trust_server_certificate: true
+
+# Short intervals so the demo shows findings within a few minutes.
+collection:
+  current_state_interval_seconds: 30
+  pain_points_interval_seconds: 60
+  query_stats_interval_seconds: 60
+  top_n_queries: 40
+
+analysis:
+  rule_engine_interval_seconds: 120
+  trend_engine_interval_seconds: 600
+  query_analyzer_interval_seconds: 120
+
+storage:
+  postgres:
+    host: "postgres"
+    db: "polyvigil"
+    user: "polyvigil"
+    password_env: "POSTGRES_PASSWORD"
+  influxdb:
+    url: "http://influxdb:8181"
+    token_env: "INFLUX_TOKEN"
+    org: "polyvigil"
+    bucket: "polyvigil"
+  qdrant:
+    enabled: false
+    url: "http://qdrant:6333"
+
+thresholds: {}
+language: {}
+api: {}
+
+auth:
+  enabled: false
+  secret_env: "POLYVIGIL_AUTH_SECRET"

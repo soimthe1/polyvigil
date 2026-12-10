@@ -1,0 +1,11 @@
+# Build context for web/Dockerfile is the repository root; send only web/ and branding/.
+# node_modules must stay out: a Windows node_modules copied into Linux brings the wrong
+# platform's native binaries.
+*
+!web/
+!branding/
+web/node_modules
+web/dist
+web/*.tsbuildinfo
+**/.env
+**/.env.*

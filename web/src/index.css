@@ -1,0 +1,309 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+/* Brand fonts (a brand theme.css may switch --font-sans to them). Bundled: no internet needed. */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/noto-sans-arabic/400.css";
+@import "@fontsource/noto-sans-arabic/500.css";
+@import "@fontsource/noto-sans-arabic/600.css";
+@import "@fontsource/noto-sans-arabic/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Carbon & Platinum - the product's look in every edition (only the name and logo are brand-specific).
+   Palette: #121212 / #1D1D1D / #2B2B2B / #D5DEEC / #F5F5F5 on a near-black page. Surfaces are lit with
+   gradients between those stops; colour encodes health only (database types are told apart by icon and
+   label, in platinum). */
+:root, [data-theme="dark"] {
+  /* Carbon & Platinum: platinum #D5DEEC and #F5F5F5 on cool steel blacks (sampled from the design wireframe;
+     a neutral grey reads brownish next to the status colours). Surfaces are lit with gradients, not flat. */
+  --bg: #0E1012;   /* soft black with the wireframe's cool steel tint */
+  --surface: #181B1F;
+  --surface-2: #21252A;
+  --border: #2B3036;
+  --text: #F5F5F5;
+  --text-muted: #BAC1CB;
+  /* wireframe surfaces are lit, not flat: dark at the outer edge, lighter toward the content */
+  --chrome-gradient: linear-gradient(90deg, #14171A 0%, #1C2024 100%);
+  --accent-gradient: linear-gradient(180deg, #F5F5F5 0%, #D5DEEC 55%, #B9C4D4 100%);
+  --accent-glow: 0 0 0 1px rgb(213 222 236 / 0.35), 0 6px 22px -6px rgb(213 222 236 / 0.35);
+  --chrome-gradient-rtl: linear-gradient(270deg, #14171A 0%, #1C2024 100%);
+  --panel-gradient: linear-gradient(115deg, #14171A 0%, #181B1F 50%, #1F2328 100%);
+  --ai-gradient: linear-gradient(90deg, #161A1D 0%, #1F2328 50%, #181B1E 100%);
+  --sidebar-art: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 420"%3E%3Cg fill="none" stroke="%23D5DEEC" stroke-width="0.7"%3E%3Cpath d="M-10 286.6 L0 300.0 L10 313.4 L20 325.2 L30 334.2 L40 339.4 L50 340.6 L60 338.4 L70 333.5 L80 327.4 L90 321.4 L100 316.8 L110 314.3 L120 314.1 L130 316.0 L140 319.1 L150 322.2 L160 323.9 L170 323.2 L180 319.3 L190 312.0 L200 301.7 L210 289.5 L220 276.9 L230 265.3 L240 256.2 L250 250.9 L260 249.7 L270 252.8" stroke-opacity="0.078"/%3E%3Cpath d="M-10 291.4 L0 305.3 L10 318.1 L20 328.4 L30 335.1 L40 337.8 L50 336.7 L60 332.6 L70 326.5 L80 320.1 L90 314.5 L100 310.7 L110 309.3 L120 310.1 L130 312.5 L140 315.3 L150 317.3 L160 317.3 L170 314.3 L180 307.9 L190 298.5 L200 286.7 L210 274.0 L220 261.8 L230 251.7 L240 245.0 L250 242.4 L260 244.2 L270 249.9" stroke-opacity="0.097"/%3E%3Cpath d="M-10 297.0 L0 310.6 L10 322.1 L20 330.3 L30 334.5 L40 334.7 L50 331.4 L60 325.7 L70 319.0 L80 312.6 L90 307.7 L100 305.0 L110 304.6 L120 306.1 L130 308.4 L140 310.5 L150 311.0 L160 308.8 L170 303.5 L180 294.9 L190 283.7 L200 271.1 L210 258.5 L220 247.5 L230 239.5 L240 235.6 L250 236.1 L260 240.7 L270 248.6" stroke-opacity="0.115"/%3E%3Cpath d="M-10 302.8 L0 315.4 L10 325.0 L20 330.8 L30 332.3 L40 330.1 L50 324.9 L60 318.1 L70 311.1 L80 305.1 L90 301.2 L100 299.5 L110 299.9 L120 301.6 L130 303.5 L140 304.4 L150 303.0 L160 298.6 L170 291.0 L180 280.5 L190 268.2 L200 255.4 L210 243.7 L220 234.6 L230 229.3 L240 228.4 L250 231.8 L260 239.0 L270 248.8" stroke-opacity="0.134"/%3E%3Cpath d="M-10 308.3 L0 319.3 L10 326.5 L20 329.5 L30 328.5 L40 324.0 L50 317.3 L60 309.9 L70 303.0 L80 297.8 L90 294.8 L100 294.0 L110 295.0 L120 296.5 L130 297.5 L140 296.7 L150 293.3 L160 286.6 L170 277.0 L180 265.1 L190 252.3 L200 240.1 L210 230.0 L220 223.4 L230 221.1 L240 223.3 L250 229.6 L260 239.0 L270 250.1" stroke-opacity="0.153"/%3E%3Cpath d="M-10 313.0 L0 321.7 L10 326.3 L20 326.5 L30 322.9 L40 316.6 L50 308.9 L60 301.3 L70 294.9 L80 290.6 L90 288.6 L100 288.5 L110 289.6 L120 290.5 L130 290.2 L140 287.5 L150 281.8 L160 273.1 L170 261.9 L180 249.3 L190 236.7 L200 225.8 L210 218.0 L220 214.3 L230 215.2 L240 220.5 L250 229.3 L260 240.4 L270 252.2" stroke-opacity="0.172"/%3E%3Cpath d="M-10 316.5 L0 322.5 L10 324.1 L20 321.6 L30 315.9 L40 308.2 L50 299.9 L60 292.5 L70 286.9 L80 283.6 L90 282.4 L100 282.7 L110 283.4 L120 283.4 L130 281.4 L140 276.6 L150 268.8 L160 258.4 L170 246.1 L180 233.5 L190 221.9 L200 213.1 L210 208.1 L220 207.6 L230 211.7 L240 219.8 L250 230.6 L260 242.8 L270 254.8" stroke-opacity="0.190"/%3E%3Cpath d="M-10 318.2 L0 321.3 L10 320.0 L20 315.0 L30 307.5 L40 298.9 L50 290.5 L60 283.7 L70 279.0 L80 276.6 L90 276.0 L100 276.3 L110 276.3 L120 274.8 L130 271.0 L140 264.2 L150 254.6 L160 242.8 L170 230.3 L180 218.3 L190 208.5 L200 202.3 L210 200.4 L220 203.3 L230 210.4 L240 220.9 L250 233.3 L260 245.9 L270 257.5" stroke-opacity="0.209"/%3E%3Cpath d="M-10 318.0 L0 318.0 L10 314.0 L20 306.9 L30 298.0 L40 289.0 L50 280.9 L60 274.9 L70 271.2 L80 269.5 L90 269.2 L100 269.1 L110 268.0 L120 264.9 L130 259.0 L140 250.4 L150 239.3 L160 227.0 L170 214.8 L180 204.3 L190 196.9 L200 193.7 L210 195.3 L220 201.4 L230 211.2 L240 223.6 L250 236.8 L260 249.4 L270 260.0" stroke-opacity="0.228"/%3E%3Cpath d="M-10 315.7 L0 312.7 L10 306.2 L20 297.3 L30 287.7 L40 278.7 L50 271.3 L60 266.2 L70 263.4 L80 262.2 L90 261.8 L100 260.9 L110 258.4 L120 253.5 L130 245.8 L140 235.6 L150 223.7 L160 211.4 L170 200.3 L180 192.0 L190 187.5 L200 187.7 L210 192.7 L220 201.8 L230 213.8 L240 227.4 L250 240.9 L260 252.8 L270 262.1" stroke-opacity="0.078"/%3E%3Cpath d="M-10 311.1 L0 305.3 L10 296.7 L20 286.7 L30 276.8 L40 268.2 L50 261.7 L60 257.6 L70 255.5 L80 254.6 L90 253.7 L100 251.6 L110 247.5 L120 240.8 L130 231.4 L140 220.1 L150 208.0 L160 196.6 L170 187.4 L180 181.8 L190 180.7 L200 184.4 L210 192.5 L220 204.1 L230 217.9 L240 232.1 L250 245.2 L260 255.9 L270 263.7" stroke-opacity="0.097"/%3E%3Cpath d="M-10 304.3 L0 296.2 L10 286.0 L20 275.3 L30 265.6 L40 257.7 L50 252.2 L60 249.0 L70 247.4 L80 246.3 L90 244.5 L100 241.1 L110 235.3 L120 226.9 L130 216.4 L140 204.6 L150 193.0 L160 183.2 L170 176.5 L180 174.1 L190 176.5 L200 183.6 L210 194.6 L220 208.2 L230 222.9 L240 237.1 L250 249.2 L260 258.5 L270 264.5" stroke-opacity="0.115"/%3E%3Cpath d="M-10 295.5 L0 285.4 L10 274.2 L20 263.4 L30 254.2 L40 247.3 L50 242.9 L60 240.3 L70 238.8 L80 237.2 L90 234.4 L100 229.5 L110 222.0 L120 212.3 L130 201.0 L140 189.5 L150 179.2 L160 171.6 L170 167.9 L180 169.0 L190 175.0 L200 185.2 L210 198.6 L220 213.6 L230 228.6 L240 242.0 L250 252.8 L260 260.3 L270 264.6" stroke-opacity="0.134"/%3E%3Cpath d="M-10 284.8 L0 273.3 L10 261.7 L20 251.2 L30 242.9 L40 237.1 L50 233.5 L60 231.4 L70 229.7 L80 227.3 L90 223.1 L100 216.7 L110 207.9 L120 197.3 L130 186.0 L140 175.4 L150 167.0 L160 162.3 L170 162.1 L180 166.8 L190 176.0 L200 188.9 L210 204.1 L220 219.7 L230 234.3 L240 246.6 L250 255.6 L260 261.3 L270 263.9" stroke-opacity="0.153"/%3E%3Cpath d="M-10 272.7 L0 260.3 L10 248.7 L20 239.0 L30 231.8 L40 227.0 L50 224.1 L60 222.1 L70 219.9 L80 216.4 L90 210.9 L100 203.1 L110 193.2 L120 182.3 L130 171.7 L140 162.7 L150 157.0 L160 155.6 L170 159.0 L180 167.2 L190 179.5 L200 194.5 L210 210.6 L220 226.2 L230 239.9 L240 250.4 L250 257.5 L260 261.3 L270 262.5" stroke-opacity="0.172"/%3E%3Cpath d="M-10 259.2 L0 246.7 L10 235.6 L20 226.9 L30 220.8 L40 217.0 L50 214.5 L60 212.4 L70 209.4 L80 204.7 L90 197.8 L100 188.9 L110 178.5 L120 168.0 L130 158.7 L140 152.1 L150 149.5 L160 151.7 L170 158.7 L180 170.2 L190 184.9 L200 201.3 L210 217.8 L220 232.6 L230 244.7 L240 253.3 L250 258.4 L260 260.5 L270 260.5" stroke-opacity="0.190"/%3E%3Cpath d="M-10 245.0 L0 232.7 L10 222.6 L20 215.1 L30 210.1 L40 206.9 L50 204.6 L60 202.0 L70 198.1 L80 192.1 L90 184.1 L100 174.5 L110 164.3 L120 154.8 L130 147.6 L140 143.9 L150 144.9 L160 150.7 L170 161.2 L180 175.4 L190 191.9 L200 209.0 L210 225.0 L220 238.5 L230 248.7 L240 255.1 L250 258.2 L260 258.8 L270 257.9" stroke-opacity="0.209"/%3E%3Cpath d="M-10 230.3 L0 218.7 L10 209.8 L20 203.5 L30 199.5 L40 196.8 L50 194.4 L60 191.0 L70 186.0 L80 179.0 L90 170.2 L100 160.5 L110 151.0 L120 143.3 L130 138.7 L140 138.5 L150 143.1 L160 152.5 L170 166.0 L180 182.4 L190 199.9 L200 216.9 L210 231.8 L220 243.5 L230 251.5 L240 255.8 L250 257.0 L260 256.3 L270 255.0" stroke-opacity="0.228"/%3E%3Cpath d="M-10 215.4 L0 204.9 L10 197.3 L20 192.3 L30 189.0 L40 186.5 L50 183.7 L60 179.5 L70 173.4 L80 165.6 L90 156.5 L100 147.2 L110 139.2 L120 133.9 L130 132.6 L140 135.9 L150 144.2 L160 156.9 L170 172.9 L180 190.6 L190 208.4 L200 224.6 L210 237.8 L220 247.3 L230 252.9 L240 255.1 L250 254.8 L260 253.3 L270 251.6" stroke-opacity="0.078"/%3E%3Cpath d="M-10 200.6 L0 191.6 L10 185.3 L20 181.3 L30 178.6 L40 176.0 L50 172.5 L60 167.4 L70 160.5 L80 152.2 L90 143.3 L100 135.2 L110 129.4 L120 127.0 L130 129.2 L140 136.3 L150 148.0 L160 163.5 L170 181.3 L180 199.7 L190 217.0 L200 231.6 L210 242.7 L220 249.8 L230 253.0 L240 253.3 L250 251.8 L260 249.6 L270 248.0" stroke-opacity="0.097"/%3E%3Cpath d="M-10 186.3 L0 178.7 L10 173.8 L20 170.6 L30 168.1 L40 165.2 L50 161.0 L60 155.1 L70 147.6 L80 139.3 L90 131.3 L100 125.1 L110 121.9 L120 123.0 L130 128.9 L140 139.5 L150 154.3 L160 171.9 L170 190.7 L180 208.9 L190 225.0 L200 237.6 L210 246.1 L220 250.7 L230 251.7 L240 250.4 L250 248.0 L260 245.5 L270 244.1" stroke-opacity="0.115"/%3E%3Cpath d="M-10 172.5 L0 166.4 L10 162.6 L20 160.0 L30 157.5 L40 154.1 L50 149.2 L60 142.7 L70 135.1 L80 127.4 L90 121.0 L100 117.1 L110 117.2 L120 121.9 L130 131.4 L140 145.3 L150 162.6 L160 181.6 L170 200.5 L180 217.8 L190 231.9 L200 242.0 L210 247.9 L220 250.0 L230 249.1 L240 246.5 L250 243.5 L260 241.0 L270 239.8" stroke-opacity="0.134"/%3E%3Cpath d="M-10 159.4 L0 154.7 L10 151.8 L20 149.5 L30 146.8 L40 142.8 L50 137.3 L60 130.6 L70 123.4 L80 116.9 L90 112.6 L100 111.8 L110 115.3 L120 123.7 L130 136.7 L140 153.4 L150 172.3 L160 191.9 L170 210.2 L180 225.7 L190 237.4 L200 244.8 L210 248.0 L220 247.8 L230 245.2 L240 241.7 L250 238.4 L260 236.0 L270 235.0" stroke-opacity="0.153"/%3E%3Cpath d="M-10 147.0 L0 143.6 L10 141.3 L20 139.1 L30 136.0 L40 131.5 L50 125.7 L60 119.2 L70 112.9 L80 108.3 L90 106.7 L100 109.2 L110 116.4 L120 128.4 L130 144.3 L140 163.1 L150 183.0 L160 202.2 L170 219.1 L180 232.3 L190 241.2 L200 245.7 L210 246.3 L220 244.1 L230 240.3 L240 236.2 L250 232.8 L260 230.6 L270 229.6" stroke-opacity="0.172"/%3E%3Cpath d="M-10 135.5 L0 133.0 L10 131.1 L20 128.8 L30 125.3 L40 120.5 L50 114.7 L60 108.9 L70 104.2 L80 102.0 L90 103.6 L100 109.6 L110 120.5 L120 135.6 L130 153.9 L140 173.9 L150 193.9 L160 212.0 L170 226.7 L180 237.2 L190 243.1 L200 244.7 L210 243.0 L220 239.1 L230 234.4 L240 229.9 L250 226.6 L260 224.5 L270 223.3" stroke-opacity="0.190"/%3E%3Cpath d="M-10 124.6 L0 122.9 L10 121.2 L20 118.6 L30 114.8 L40 110.0 L50 104.7 L60 100.1 L70 97.5 L80 98.3 L90 103.3 L100 113.0 L110 127.1 L120 144.9 L130 164.9 L140 185.3 L150 204.4 L160 220.6 L170 232.6 L180 240.0 L190 242.8 L200 241.8 L210 238.0 L220 232.9 L230 227.6 L240 223.1 L250 219.8 L260 217.6 L270 216.0" stroke-opacity="0.209"/%3E%3C/g%3E%3C/svg%3E');
+  --accent: #D5DEEC;
+  --accent-dim: #2A313A;
+  --logo-lift: 22%;   /* brand-coloured engine logos lifted toward white on the dark background */
+  --on-accent: #121212;
+  --ok: #43D19E;
+  --warning: #F5B942;
+  --critical: #FF7272;
+  --down: #FF5252;
+  --paused: #A0AAB8;
+  --board-from: #262626;
+  --board-to: #0A0A0A;
+  --board-accent: #D5DEEC;
+  --board-muted: #A6AFBD;
+  --font-sans: Inter, "Noto Sans Arabic", system-ui, sans-serif;
+  --ai: #AFC7EF;
+  --font-data: Inter, "Noto Sans Arabic", system-ui, sans-serif; /* kit: Inter everywhere; tabular figures keep columns aligned */
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  /* Kit: colour encodes health only; database types are told apart by icon and label, in platinum. */
+  --fam-relational: #D5DEEC;
+  --fam-document: #D5DEEC;
+  --fam-keyvalue: #D5DEEC;
+  --fam-search: #D5DEEC;
+  --fam-columnar: #D5DEEC;
+  --fam-timeseries: #D5DEEC;
+  --fam-vector: #D5DEEC;
+  --fam-graph: #D5DEEC;
+  --fam-objectstorage: #D5DEEC;
+  --font-sans-ar: "Noto Sans Arabic", Inter, system-ui, sans-serif;
+}
+
+[data-theme="light"] {
+  --accent-gradient: none;
+  --accent-glow: none;
+  --chrome-gradient: none;
+  --chrome-gradient-rtl: none;
+  --panel-gradient: none;
+  --ai-gradient: none;
+  --sidebar-art: none;
+  --bg: #F5F5F5;
+  --surface: #FFFFFF;
+  --surface-2: #E9EDF2;
+  --border: #C5CDD8;
+  --text: #18212B;
+  --text-muted: #536174;
+  --accent: #34465A;
+  --accent-dim: #E1E7EF;
+  --logo-lift: 0%;
+  --on-accent: #FFFFFF;
+  --ok: #08764D;
+  --warning: #875000;
+  --critical: #B42328;
+  --down: #A61D24;
+  --paused: #526174;
+  --ai: #365F9C;
+  --shadow: 0 8px 24px -12px rgb(24 33 43 / 0.16);
+  --board-from: #262626;
+  --board-to: #0A0A0A;
+  --board-accent: #D5DEEC;
+  --board-muted: #A6AFBD;
+  --fam-relational: #34465A;
+  --fam-document: #34465A;
+  --fam-keyvalue: #34465A;
+  --fam-search: #34465A;
+  --fam-columnar: #34465A;
+  --fam-timeseries: #34465A;
+  --fam-vector: #34465A;
+  --fam-graph: #34465A;
+  --fam-objectstorage: #34465A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-sans-ar);
+}
+
+.font-data {
+  font-family: var(--font-data, "IBM Plex Mono", monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--accent-dim);
+  color: var(--text);
+}
+
+/* visible keyboard focus, kept subtle */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Thin, theme-aware scrollbars for the densely-scrollable panes (main
+   content, the AI panel's message log, embedded SQL blocks) - the default
+   OS scrollbar reads distractingly heavy against a dark navy surface. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-muted);
+}
+
+/* QueryDetailDrawer - a small, subtle entrance so the
+   side-sheet doesn't just pop into place. Reduced-motion is already handled
+   globally above (all animation-durations collapse to ~0), so this needs no
+   separate guard. RTL flips the slide direction via the custom property so
+   the panel still comes from the side it's actually anchored to. */
+@keyframes drawer-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.drawer-backdrop {
+  animation: drawer-backdrop-in 0.15s ease-out;
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(var(--drawer-slide-from, 24px));
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+.drawer-panel {
+  animation: drawer-slide-in 0.18s ease-out;
+}
+html[dir="rtl"] .drawer-panel {
+  --drawer-slide-from: -24px;
+}
+
+
+/* Fleet constellation: a critical star breathes so it is found first. */
+@keyframes star-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.star-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-pulse 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+@keyframes drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.drawer-in { animation: drawer-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+html[dir="rtl"] .drawer-in { animation-name: drawer-in-rtl; }
+@keyframes drawer-in-rtl {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-pulse, .drawer-in { animation: none; }
+}
+
+/* Constellation: quiet labels for healthy stars appear on hover/focus; focus ring on keyboard. */
+.star .star-label { opacity: 0; transition: opacity 120ms ease; }
+.star:hover .star-label, .star:focus-visible .star-label { opacity: 1; }
+.star .star-focus { opacity: 0; }
+.star:focus-visible .star-focus { opacity: 1; }
+
+/* ------------------------------------------------------------------ depth and sharpness (dark)
+   Panels read as machined surfaces: a faint light from the top edge, a 1px inner highlight and a
+   soft drop shadow, so cards separate from the base without heavy borders. Page titles get a
+   tighter, heavier display weight. Light theme keeps its flat paper look. */
+:root:not([data-theme="light"]) main,
+[data-theme="dark"] main {
+  background: var(--bg);
+}
+:root:not([data-theme="light"]) :is(.rounded-xl, .rounded-2xl).bg-surface,
+[data-theme="dark"] :is(.rounded-xl, .rounded-2xl).bg-surface {
+  background-image: var(--panel-gradient, none);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 18px 40px -24px rgb(0 0 0 / 0.9);
+}
+main h1 {
+  letter-spacing: -0.015em;
+}
+main h1.text-xl,
+main h1.text-2xl {
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+main h2.text-sm {
+  font-size: 0.9375rem;
+}
+/* Status pills: a crisp hairline in their own colour on top of the tint. */
+.status-pill {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
+}
+/* Constellation badges glow in their status colour. */
+.badge-glow {
+  filter: drop-shadow(0 0 6px var(--glow, transparent));
+}
+
+/* Optional brand texture behind the sidebar's lower half (a brand theme.css sets --sidebar-art). */
+.side-art {
+  background-image: var(--sidebar-art, none), var(--chrome-gradient, none);
+  background-repeat: no-repeat;
+  background-position: bottom center, center;
+  background-size: 100% auto, 100% 100%;
+}
+html[dir="rtl"] .side-art { background-image: var(--sidebar-art, none), var(--chrome-gradient-rtl, var(--chrome-gradient, none)); }
+.ai-surface { background-image: var(--ai-gradient, none); }
+
+/* Primary actions and the selected navigation item: a brand may light them with a gradient and glow. */
+.bg-accent { background-image: var(--accent-gradient, none); }
+.bg-accent.shadow-elevated, button.bg-accent { box-shadow: var(--accent-glow, none); }
+
+/* Printing (Report page "Save as PDF"): the page content only, black on white, whatever the theme.
+   Last in the file so it wins over the dark theme and its lit-panel rules. */
+@media print {
+  .flex.h-full > :not(:has(main)), :has(> main) > :not(main), .no-print, [role="alert"] { display: none !important; }
+  html, body, #root, main, .flex.h-full, :has(> main) { height: auto !important; overflow: visible !important; }
+  main { padding: 0 !important; }
+  :root, :root:not([data-theme="light"]), [data-theme="dark"], [data-theme="light"] {
+    --bg: #fff; --surface: #fff; --surface-2: #f1f3f5; --border: #d5dae0; --text: #111418; --text-muted: #4a5360;
+    --panel-gradient: none; --chrome-gradient: none; --sidebar-art: none; --logo-lift: 0%;
+  }
+  html, body, main, .report :is(section, div, table) { background: #fff !important; box-shadow: none !important; }
+  .report section, .report tr { break-inside: avoid; }
+}

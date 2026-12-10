@@ -1,0 +1,244 @@
+# PolyVigil - one-command demo. Builds from source and runs everything it needs:
+# PostgreSQL, InfluxDB, a SQL Server with the DemoShop example database and a small workload,
+# and the three application containers. No access to any other infrastructure.
+#
+#   docker compose -f docker-compose.quickstart.yaml up -d --build
+#   open http://localhost:8080        (first findings appear after 2-3 minutes)
+#   docker compose -f docker-compose.quickstart.yaml down       stop (data kept)
+#   docker compose -f docker-compose.quickstart.yaml down -v    stop and delete all data
+#
+# Secrets are generated on the first start into the "secrets" volume (never shared defaults).
+# Port: POLYVIGIL_WEB_PORT=9090 docker compose ... to use another one.
+# SQL Server images are x86-64; on Apple silicon Docker Desktop runs them under emulation.
+
+name: polyvigil-quickstart
+
+x-app: &app
+  restart: unless-stopped
+  volumes:
+    - ./config/quickstart:/app/config:ro
+    - ./branding:/app/branding:ro
+    - secrets:/secrets:ro
+  environment:
+    APP_ENV: quickstart
+    POLYVIGIL_SQL_PASSWORD_FILE: /secrets/monitor
+    POSTGRES_PASSWORD_FILE: /secrets/postgres
+    INFLUX_TOKEN_FILE: /secrets/influx
+    POLYVIGIL_AUTH_SECRET_FILE: /secrets/auth
+    POLYVIGIL_SECRET_KEY_FILE: /secrets/secret_key
+  extra_hosts:
+    - "host.docker.internal:host-gateway"   # reach an Ollama running on this machine
+
+services:
+  secrets:
+    image: alpine:3.20
+    command: ["sh", "/demo/init-secrets.sh"]
+    volumes:
+      - secrets:/secrets
+      - ./examples/demo-shop:/demo:ro
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: polyvigil
+      POSTGRES_USER: polyvigil
+      POSTGRES_PASSWORD_FILE: /secrets/postgres
+      # First-time init on a busy machine (everything starting at once) can exceed pg_ctl's
+      # default 60 s; a timed-out init restarts half-done and never creates the database.
+      PGCTLTIMEOUT: "300"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polyvigil -d polyvigil"]
+      interval: 5s
+      retries: 30
+      start_period: 120s
+
+  influxdb:
+    image: influxdb:3-core
+    restart: unless-stopped
+    # Not published outside the compose network; the demo runs it without tokens.
+    command: ["influxdb3", "serve", "--node-id", "demo", "--object-store", "file",
+              "--data-dir", "/var/lib/influxdb3", "--without-auth"]
+    user: root
+    volumes:
+      - influxdata:/var/lib/influxdb3
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    platform: linux/amd64
+    user: root
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+    entrypoint: ["/bin/bash", "-c", "export MSSQL_SA_PASSWORD=\"$$(cat /secrets/mssql_sa)\" && exec /opt/mssql/bin/sqlservr"]
+    volumes:
+      - mssqldata:/var/opt/mssql
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  demo-workload:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    platform: linux/amd64
+    user: root
+    entrypoint: ["/bin/bash", "/demo/workload.sh"]
+    volumes:
+      - ./examples/demo-shop:/demo:ro
+      - secrets:/secrets:ro
+    depends_on:
+      - mssql
+
+  engine:
+    <<: *app
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    image: polyvigil-engine:latest
+    depends_on:
+      postgres: { condition: service_healthy }
+      demo-workload: { condition: service_started }
+      influxdb: { condition: service_started }
+
+  api:
+    <<: *app
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: polyvigil-api:latest
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: polyvigil-web:latest
+    restart: unless-stopped
+    ports:
+      - "${POLYVIGIL_WEB_PORT:-8080}:80"
+    depends_on:
+      api: { condition: service_healthy }
+
+  # ---- Optional "fleet" profile: other database types for the Fleet page.
+  #   docker compose -f docker-compose.quickstart.yaml --profile fleet up -d --build
+  # Not published outside the compose network; seed-nodes registers them through the API.
+  mongo:
+    image: mongo:7
+    profiles: ["fleet"]
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: monitor
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /secrets/fleet
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["fleet"]
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "exec redis-server --requirepass \"$$(cat /secrets/fleet)\" --maxmemory 128mb --maxmemory-policy allkeys-lru"]
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    profiles: ["fleet"]
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5-community
+    profiles: ["fleet"]
+    restart: unless-stopped
+    entrypoint: ["bash", "-c", "export NEO4J_AUTH=\"neo4j/$$(cat /secrets/fleet)\" && exec /startup/docker-entrypoint.sh neo4j"]
+    environment:
+      NEO4J_server_memory_heap_max__size: 512m
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    profiles: ["fleet"]
+    restart: unless-stopped
+    entrypoint: ["bash", "-c", "export CLICKHOUSE_PASSWORD=\"$$(cat /secrets/fleet)\" && exec /entrypoint.sh"]
+    environment:
+      CLICKHOUSE_USER: monitor
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    profiles: ["fleet"]
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"   # demo only; real clusters: a user with the monitor privilege
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+
+  memgraph:
+    image: memgraph/memgraph:3.2.0
+    profiles: ["fleet"]
+    restart: unless-stopped
+    command: ["--memory-limit=1024", "--log-level=WARNING"]
+
+  mysql:
+    image: mysql:8.4
+    profiles: ["fleet"]
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /secrets/fleet
+      MYSQL_DATABASE: shop
+    command: ["--performance-schema=ON"]
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  orders-pg:   # a monitored PostgreSQL (not the console's own "postgres" above)
+    image: postgres:17-alpine
+    profiles: ["fleet"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_PASSWORD_FILE: /secrets/fleet
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      secrets: { condition: service_completed_successfully }
+
+  seed-nodes:
+    image: alpine:3.20
+    profiles: ["fleet"]
+    command: ["sh", "/fleet/seed-nodes.sh"]
+    volumes:
+      - ./examples/fleet:/fleet:ro
+      - secrets:/secrets:ro
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  secrets:
+  pgdata:
+  influxdata:
+  mssqldata:

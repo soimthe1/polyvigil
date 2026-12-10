@@ -1,0 +1,12 @@
+{
+  "name": "PolyVigil",
+  "name_ar": "بولي فيجل",
+  "short_name": "PolyVigil",
+  "slug": "polyvigil",
+  "tagline": "AI-Powered Polyglot Data Observability",
+  "tagline_ar": "رصد ذكي للبيانات عبر كل المحركات",
+  "logo": "logo.svg",
+  "favicon": "",
+  "theme": "",
+  "theme_color": "#0a0f1c"
+}

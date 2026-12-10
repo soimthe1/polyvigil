@@ -1,0 +1,21 @@
+pyodbc==5.1.0
+PyYAML==6.0.1
+pydantic==2.7.1
+SQLAlchemy==2.0.30
+psycopg2-binary==2.9.10
+APScheduler==3.10.4
+influxdb3-python==0.20.0
+# pyarrow comes in through influxdb3-python; 26+ needs NumPy 2, which this image pins to 1.26 for torch 2.3.
+pyarrow==25.0.0
+pandas==2.2.2
+qdrant-client==1.9.1
+sentence-transformers==2.7.0
+numpy==1.26.4
+requests==2.31.0
+python-dotenv==1.2.2
+alembic==1.20.0
+cryptography==44.0.0
+pymongo==4.10.1
+PyMySQL==1.1.1
+redis==5.2.1
+neo4j==5.27.0

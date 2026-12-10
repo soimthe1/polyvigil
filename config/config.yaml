@@ -1,0 +1,209 @@
+# PolyVigil settings. Everything except secrets lives here; secrets (passwords,
+# tokens, API keys) are in .env (development) or .env.prod (production) and are referenced
+# below by *_env keys naming the variable. Unknown keys stop startup with an error naming the key.
+#
+# Merge order (later wins), done by every process (shared/config.py):
+#   config.yaml -> config.prod.yaml (APP_ENV=prod) -> local/config.yaml -> local/config.prod.yaml
+# config/local/ is git-ignored: put your own hosts, logins and addresses there, not here.
+#
+# Hosts here are for direct-Python development (scripts/dev.ps1 start), so host-side
+# services are "localhost". Inside a container "localhost" is the container itself: the
+# dockerised stacks use host.docker.internal instead (see config.prod.yaml). The one-command
+# demo stack (docker-compose.quickstart.yaml) uses config/quickstart/config.yaml instead.
+
+# Sign-in. false: the console opens without a login (run it on a trusted network).
+# true: users sign in with their directory account; the API checks the password by an LDAP
+# bind to ldap.url. Sessions are signed with the secret in the env var named by secret_env
+# (a random one is generated per start when it is unset, which logs everyone out on restart).
+auth:
+  enabled: false
+  session_hours: 12
+  secret_env: "POLYVIGIL_AUTH_SECRET"
+  ldap:
+    url: ""                           # ldap://dc1.example.com:389 or ldaps://dc1.example.com:636
+    # How a typed user name becomes the bind DN. Active Directory: "{username}@example.com"
+    # (UPN) or "EXAMPLE\\{username}". OpenLDAP: "uid={username},ou=people,dc=example,dc=com".
+    user_dn_template: "{username}@example.com"
+    start_tls: false
+    timeout_seconds: 5
+  # enabled false: the console opens straight to home with full rights. enabled true: sign-in page,
+  # checked against ldap.url; any directory user who signs in is a viewer. Admins (full rights: add or
+  # remove databases and users) are the names below (lowercase, no domain) plus any the Users page promotes.
+  admin_users: []
+
+# LLM profiles (shared/ai_providers.py). Used for finding narratives, wait-type and query
+# explanations and Ask AI. enabled: false switches every LLM feature off; findings then use
+# their deterministic templates.
+ai:
+  default:
+    provider: ollama                  # ollama | openai (OpenAI, vLLM, any OpenAI-compatible gateway)
+    enabled: false                    # turn on here or in Settings > AI (no restart)
+    base_url: http://localhost:11434
+    model: qwen3:8b
+    # Ask hybrid reasoning models (most Qwen3 models) to skip their thinking step. A thinking
+    # model with this off spends extra, variable time before answering and can hit the timeout,
+    # which shows as "AI Assistant isn't reachable" in Ask AI.
+    suppress_thinking: true
+    timeout_seconds: 120
+    # OpenAI-compatible gateway instead: provider: openai, base_url: https://<gateway>/v1,
+    # model: <name>, api_key_env: LLM_API_KEY (key in .env / .env.prod).
+
+  media:                              # media layer (ComfyUI); not used by this application yet
+    provider: comfyui
+    enabled: false
+    base_url: http://localhost:8188
+
+sql_server:
+  name: "sql1"
+  host: "localhost"
+  port: 1433
+  database: "master"
+  databases_to_monitor: []
+  type: "standalone"
+  auth: "sql"
+  username: "polyvigil_monitor"
+  password_env: "POLYVIGIL_SQL_PASSWORD"
+  driver: "ODBC Driver 17 for SQL Server"
+  encrypt: false
+  trust_server_certificate: true
+  connection_timeout_seconds: 10
+
+collection:
+  current_state_interval_seconds: 60
+  pain_points_interval_seconds: 300
+  query_stats_interval_seconds: 300
+  top_n_queries: 25
+
+analysis:
+  rule_engine_interval_seconds: 900
+  trend_engine_interval_seconds: 3600
+  query_analyzer_interval_seconds: 300
+  trend_lookback_days: 14
+  # A query-analysis finding must be absent from the sampled top-N queries
+  # for this many days (several consecutive query_analyzer cycles, not just
+  # one) before it's auto-resolved as "fixed".
+  # Raise this if you still see findings disappearing before anyone acted on
+  # them; lower it (min ~1) only if you've also raised top_n_queries a lot
+  # and want faster resolution turnaround.
+  query_analysis_stale_after_days: 3
+  # --- v2 "microscopic" query analysis knobs ---
+  # Plan-based checks: a scan/lookup ESTIMATED below these row counts is
+  # normal and not worth flagging.
+  plan_scan_row_threshold: 50000
+  plan_lookup_row_threshold: 10000
+  # How many distinct query_hash values sharing the same literal-stripped
+  # SQL shape, within one analyzer cycle, before it's flagged as one
+  # un-parameterized query pattern hiding behind many plan-cache entries.
+  adhoc_storm_min_distinct_hashes: 5
+  # Parameter-sniffing / plan instability: how many days of history to
+  # compare per query_hash, and how large a max/min avg_duration_ms ratio
+  # counts as "unstable" rather than normal variance.
+  plan_instability_lookback_days: 7
+  plan_instability_ratio_threshold: 8.0
+
+storage:
+  postgres:
+    host: "localhost"
+    port: 5432
+    db: "polyvigil"
+    user: "polyvigil"
+    password_env: "POSTGRES_PASSWORD"
+  influxdb:
+    url: "http://localhost:8181"
+    token_env: "INFLUX_TOKEN"
+    org: "polyvigil"
+    bucket: "polyvigil"
+  qdrant:
+    enabled: false                    # optional similarity-search fallback
+    url: "http://localhost:6333"
+    collection: "sql_antipatterns"
+
+llm:
+  # Use the template narrative when an LLM call fails (false: the analyzer cycle raises).
+  fallback_to_template_on_error: true
+
+thresholds:
+  disk_free_warning_pct: 15
+  disk_free_critical_pct: 5
+  blocking_duration_seconds: 30
+  fragmentation_warning_pct: 30
+  fragmentation_critical_pct: 50
+  stats_stale_days: 7
+  tempdb_contention_wait_ms: 5000
+  cpu_high_pct: 85
+  page_life_expectancy_min_seconds: 300
+
+language:
+  default: "en"
+  available: ["en", "ar"]
+
+api:
+  cors_origins: ["http://localhost:5173", "http://localhost:8080"]
+
+# Off by default. Set enabled: true to let an external agent-orchestration
+# platform (n8n, run outside this repository) call /api/agent-tools/* as
+# tools inside the Query Investigator agentic pilot - see
+# api/routers/agent_tools.py. The endpoints query SQL Server live with the
+# same read-only login as the engine.
+agent_tools:
+  enabled: false
+  api_key_env: "AGENT_TOOLS_API_KEY"
+  # Pointer only - where this app would POST to trigger n8n's webhook, once
+  # something here actually calls out to it (not wired up yet). Leave blank
+  # until that integration happens; fill in with n8n's real host once it's
+  # running, e.g. "http://<n8n-host>:5678/webhook/investigate-query".
+  n8n_webhook_url: ""
+
+# Generic email service (SMTP send + optional POP3 receive) - NOT alert-
+# specific on its own. `enabled: false` makes this whole section (and any
+# feature that uses it, including alerts below) a safe no-op - flip to
+# true once real internal mail-relay details are filled in. The same relay
+# address works here and in config.prod.yaml - unlike Postgres/InfluxDB/
+# Qdrant, an internal mail relay isn't host-local, so there's no
+# localhost-vs-host.docker.internal split needed for this section.
+email:
+  enabled: false
+  smtp:
+    host: "smtp.example.com"
+    port: 587
+    use_tls: true          # STARTTLS - typical for port 587
+    use_ssl: false          # implicit TLS - typical for port 465; leave use_tls above false if you set this true
+    username: "alerts@example.com"
+    password_env: "SMTP_PASSWORD"
+    from_address: "alerts@example.com"
+    from_name: "PolyVigil"
+    timeout_seconds: 10
+  # POP3 receive side - not used by anything in this app yet, only here so
+  # a future feature (or another app on this same mailbox) can reuse it.
+  pop3:
+    enabled: false
+    host: "pop.example.com"
+    port: 995
+    use_ssl: true
+    username: "alerts@example.com"
+    password_env: "POP3_PASSWORD"
+
+# Finding-alert feature - built on top of `email` above, but independently
+# switchable. `enabled: false` turns off BOTH channels regardless of the
+# per-channel toggles below; each channel can also be turned off on its own
+# (e.g. email off, in_app on, if you only want the browser banner for now).
+alerts:
+  enabled: false
+  channels:
+    email: true
+    in_app: true
+  min_severity: "critical"   # critical | warning | info - alert on this severity and anything worse
+  recipients:
+    - "dba-team@example.com"
+  check_interval_seconds: 300   # how often the engine checks for newly-alertable findings
+  cooldown_minutes: 0           # 0 = email once per finding while it stays open, never repeat
+
+# Estate report: always on the Report page (print / save as PDF). The weekly e-mail is optional and
+# uses the SMTP relay under `email:` (nothing leaves your network).
+reports:
+  email_enabled: false
+  recipients: []            # ["dba-team@example.com", "it-manager@example.com"]
+  weekday: "mon"
+  hour: 7
+  days: 7
+  console_url: ""           # e.g. "https://polyvigil.example.com" adds a link to the full report

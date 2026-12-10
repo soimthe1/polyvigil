@@ -1,0 +1,64 @@
+# PolyVigil - development
+#
+# Builds the three images from source. The usual local loop is
+# .\scripts\dev.ps1 start (no Docker); this file is the containerised
+# alternative and the build definition used by .\scripts\dev.ps1 build.
+# Production runs the same images from docker-compose.prod.yaml.
+#
+#   docker compose up -d --build      start
+#   docker compose logs -f            follow logs
+#   docker compose down               stop
+#
+# UI: http://localhost:8080   API: http://localhost:8000/docs
+#
+# config/config.yaml uses "localhost" for host-side services (tuned for the
+# direct-Python loop). Inside a container that is the container itself, so for
+# this stack point storage.* (and ai.default.base_url, if Ollama runs on this
+# machine) at host.docker.internal. PostgreSQL, InfluxDB, Qdrant and the LLM
+# are external and not started here.
+
+name: ${POLYVIGIL_PROJECT:-polyvigil}
+
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-engine:latest
+    restart: unless-stopped
+    env_file: .env                     # secrets only
+    environment:
+      APP_ENV: dev
+    volumes:
+      - ./config:/app/config:ro
+      - ./branding:/app/branding:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: dev
+    volumes:
+      - ./config:/app/config:ro
+      - ./branding:/app/branding:ro
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: ${POLYVIGIL_IMAGE_PREFIX:-polyvigil}-web:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
