@@ -18,7 +18,10 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: api/requirements.txt
-      - run: pip install -r api/requirements.txt pytest==8.3.3 httpx==0.28.1
+      - run: sudo apt-get install -y --no-install-recommends unixodbc   # pyodbc needs libodbc at import
+      # api requirements + the engine's InfluxDB client (the SQL Server collectors import it); not the engine's
+      # full requirements, which add a multi-GB machine-learning stack the tests never touch
+      - run: pip install -r api/requirements.txt influxdb3-python==0.20.0 pyarrow==25.0.0 pandas==2.2.2 pytest==8.3.3 httpx==0.28.1
       - run: python -m compileall -q api shared migrations scripts tests
       - run: python -m pytest
 

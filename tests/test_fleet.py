@@ -1,4 +1,5 @@
 """Fleet: credential encryption, probe results, thresholds, rates, registry and API guards (no DB needed)."""
+import time
 import pytest
 
 from engine.telemetry import runner
@@ -131,7 +132,8 @@ def test_hung_check_reported_once_and_late_result_dropped(monkeypatch):
     saved = []
     monkeypatch.setattr(runner, "_save", lambda nid, res: saved.append((nid, res["status"], res["error"])))
     runner._in_flight.clear()
-    runner._in_flight[7] = {"started": 0.0, "timed_out": False}  # started "long ago"
+    # started just over the limit ago (not at 0.0: on a freshly booted CI machine the monotonic clock is under 60 s)
+    runner._in_flight[7] = {"started": time.monotonic() - runner.CHECK_TIMEOUT_S - 1, "timed_out": False}
     runner._report_overdue()
     runner._report_overdue()
     assert saved == [(7, "down", f"Health check did not finish within {runner.CHECK_TIMEOUT_S} s")]
